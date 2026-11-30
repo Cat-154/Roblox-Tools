@@ -511,6 +511,17 @@ function Lib:CreateWindow(cfg)
             end)
         end
         function Tab:Label(c) return Tab:Paragraph(c) end
+        function Tab:Custom(c)
+            c = c or {}
+            addOp(Tab, function(tab)
+                tab._n = tab._n + 1
+                local box = New("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = tab._n, Parent = tab._page })
+                if type(c.Build) == "function" then
+                    local ok, err = pcall(c.Build, box)
+                    if not ok then warn("[UzivertUI] " .. tostring(err)) end
+                end
+            end)
+        end
 
         function Tab:Paragraph(c)
             local o = newObj(Tab, c, "Paragraph")
