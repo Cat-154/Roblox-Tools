@@ -348,7 +348,6 @@ function Lib:CreateWindow(cfg)
         for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
         pcall(function() gui:Destroy() end)
     end
-    btnClose.Activated:Connect(function() setOpen(false) end)
     btnMin.Activated:Connect(function() setOpen(false) end)
     if cfg.ToggleKey then
         conns[#conns + 1] = UIS.InputBegan:Connect(function(i, gp)
@@ -368,6 +367,22 @@ function Lib:CreateWindow(cfg)
         build(box, close)
         return close
     end
+
+
+    -- la X pregunta antes de cerrar todo el script (la raya "-" solo oculta la ventana)
+    btnClose.Activated:Connect(function()
+        popup(290, 150, function(box, close)
+            Label(box, "Cerrar Uzivert Hub", 15, Enum.Font.GothamBold, T.Text, { Position = UDim2.fromOffset(16, 12), Size = UDim2.new(1, -32, 0, 20), ZIndex = 52 })
+            Label(box, "¿Seguro que quieres cerrar todo? Se apagan todas las funciones del script.", 12, Enum.Font.Gotham, T.Sub, { Position = UDim2.fromOffset(16, 38), Size = UDim2.new(1, -32, 0, 48), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 52 })
+            local function boton(txt, x, col, tr, f)
+                local b = New("TextButton", { Position = UDim2.new(x, 0, 1, -14), AnchorPoint = Vector2.new(x, 1), Size = UDim2.new(0.5, -22, 0, 32), BackgroundColor3 = col, BackgroundTransparency = tr, Text = txt, TextColor3 = T.Text, TextSize = 13, Font = Enum.Font.GothamBold, AutoButtonColor = false, ZIndex = 52, Parent = box })
+                Corner(b, 8)
+                b.Activated:Connect(f)
+            end
+            boton("Cancelar", 0, T.Element, 0.1, close)
+            boton("Cerrar todo", 1, Color3.fromRGB(200, 55, 65), 0.1, function() close() Window:Destroy() end)
+        end)
+    end)
 
     -- ===== pestanas =====
     local sideItems = {}
@@ -502,7 +517,8 @@ function Lib:CreateWindow(cfg)
                 local imgW = c.Image and ((c.ImageSize or 40) + 12) or 0
                 local slot, inner, tf = MakeRow(tab, c, 0, false)
                 if c.Image then
-                    New("ImageLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 11), Size = UDim2.fromOffset(c.ImageSize or 40, c.ImageSize or 40), Image = tostring(c.Image), Parent = inner })
+                    local fotoImg = New("ImageLabel", { BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 11), Size = UDim2.fromOffset(c.ImageSize or 40, c.ImageSize or 40), Image = tostring(c.Image), ScaleType = Enum.ScaleType.Crop, Parent = inner })
+                    Corner(fotoImg, 14)
                     tf.Position = UDim2.fromOffset(12 + imgW, 0)
                     tf.Size = UDim2.new(1, -(24 + imgW), 0, 0)
                 end
