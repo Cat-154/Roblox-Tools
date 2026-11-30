@@ -239,6 +239,7 @@ function Lib:CreateWindow(cfg)
     local sideW = W < 520 and 124 or 152
     local transp = cfg.Transparent == false and 0 or math.clamp(Lib.TransparencyValue or 0.15, 0, 0.9)
 
+    local tituloTxt = tostring(cfg.Title or "Uzivert Hub") .. ((cfg.Subtitle and cfg.Subtitle ~= "") and ("  |  " .. tostring(cfg.Subtitle)) or "")
     local Main = New("Frame", {
         Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H),
         BackgroundColor3 = T.Bg, BackgroundTransparency = transp, BorderSizePixel = 0, ClipsDescendants = true, Parent = gui,
@@ -256,7 +257,7 @@ function Lib:CreateWindow(cfg)
 
     -- barra superior
     local top = New("Frame", { Name = "Top", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 42), Parent = Main })
-    local title = Label(top, tostring(cfg.Title or "Uzivert Hub"), 15, Enum.Font.GothamBold, T.Text, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -90, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+    local title = Label(top, tituloTxt, 15, Enum.Font.GothamBold, T.Text, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -90, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
     New("Frame", { BackgroundColor3 = T.Stroke, BackgroundTransparency = 0.6, BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), Parent = top })
     local function topBtn(txt, xOff)
         local b = New("TextButton", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, xOff, 0.5, 0), Size = UDim2.fromOffset(30, 26), BackgroundColor3 = T.Element, BackgroundTransparency = 0.4, Text = txt, TextColor3 = T.Sub, TextSize = 15, Font = Enum.Font.GothamBold, AutoButtonColor = false, Parent = top })
@@ -270,7 +271,7 @@ function Lib:CreateWindow(cfg)
 
     -- titulo con efecto navideno y nieve
     if cfg.Festive ~= false then
-        title.Text = navTexto(plano(cfg.Title or "Uzivert Hub"), 0)
+        title.Text = navTexto(plano(tituloTxt), 0)
         top.ClipsDescendants = true
         local copos = {}
         for i = 1, 9 do
@@ -291,7 +292,7 @@ function Lib:CreateWindow(cfg)
             if acc >= 0.1 then
                 acc = 0
                 local t = os.clock() - t0
-                title.Text = navTexto(plano(cfg.Title or "Uzivert Hub"), t)
+                title.Text = navTexto(plano(tituloTxt), t)
             end
         end)
     end
