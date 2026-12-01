@@ -350,11 +350,20 @@ function Lib:CreateWindow(cfg)
         pcall(function() gui:Destroy() end)
     end
     btnMin.Activated:Connect(function() setOpen(false) end)
-    if cfg.ToggleKey then
-        conns[#conns + 1] = UIS.InputBegan:Connect(function(i, gp)
-            if not gp and i.KeyCode == cfg.ToggleKey then setOpen(not Window.Opened) end
-        end)
+    local toggleKey = nil
+    local function aKeyCode(k)
+        if typeof(k) == "EnumItem" then return k end
+        if type(k) == "string" and k ~= "" then
+            local ok, v = pcall(function() return Enum.KeyCode[k] end)
+            if ok then return v end
+        end
+        return nil
     end
+    toggleKey = aKeyCode(cfg.ToggleKey)
+    function Window:SetToggleKey(k) toggleKey = aKeyCode(k) end
+    conns[#conns + 1] = UIS.InputBegan:Connect(function(i, gp)
+        if not gp and toggleKey and i.UserInputType == Enum.UserInputType.Keyboard and i.KeyCode == toggleKey then setOpen(not Window.Opened) end
+    end)
 
     -- ===== ventanas emergentes (listas y selector de color) =====
     local function popup(w, h, build)
@@ -692,6 +701,49 @@ function Lib:CreateWindow(cfg)
                 box.FocusLost:Connect(function() o.Value = box.Text fire(o, box.Text) end)
             end)
             function o:Set(v) self.Value = tostring(v or "") if box then box.Text = self.Value end fire(self, self.Value) end
+            return o
+        end
+
+        function Tab:Keybind(c)
+            local o = newObj(Tab, c, "Keybind")
+            local v0 = c.Value
+            if typeof(v0) == "EnumItem" then v0 = v0.Name end
+            o.Value = (type(v0) == "string") and v0 or ""
+            local lbl
+            local function show(escuchando)
+                if not lbl then return end
+                lbl.Text = escuchando and "Presiona una tecla..." or (o.Value ~= "" and o.Value or "Ninguna")
+                lbl.TextColor3 = escuchando and T.Accent or T.Sub
+            end
+            addOp(Tab, function(tab)
+                local slot, inner = MakeRow(tab, c, 130, true)
+                local pill = New("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(116, 26), BackgroundColor3 = T.Bg, BackgroundTransparency = 0.3, BorderSizePixel = 0, Parent = inner })
+                Corner(pill, 7) Stroke(pill, T.Stroke, 0.5)
+                lbl = Label(pill, "", 12, Enum.Font.GothamMedium, T.Sub, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
+                show(false)
+                local escuchando = false
+                inner.Activated:Connect(function()
+                    if escuchando then return end
+                    escuchando = true
+                    show(true)
+                    local cn
+                    cn = UIS.InputBegan:Connect(function(i)
+                        if i.UserInputType ~= Enum.UserInputType.Keyboard then return end
+                        cn:Disconnect()
+                        escuchando = false
+                        local kc = i.KeyCode
+                        if kc == Enum.KeyCode.Escape then show(false) return end
+                        if kc == Enum.KeyCode.Backspace or kc == Enum.KeyCode.Delete then o:Set("") return end
+                        o:Set(kc.Name)
+                    end)
+                end)
+            end)
+            function o:Set(k)
+                if typeof(k) == "EnumItem" then k = k.Name end
+                self.Value = (type(k) == "string") and k or ""
+                show(false)
+                fire(self, self.Value)
+            end
             return o
         end
 
