@@ -4,7 +4,7 @@ local TweenService = game:GetService("TweenService")
 local UIS = game:GetService("UserInputService")
 local LP = Players.LocalPlayer
 
-local Lib = { Version = "1.0", TransparencyValue = 0.15, Themes = {} }
+local Lib = { Version = "1.1", TransparencyValue = 0.15, Themes = {} }
 local function noop() end
 -- los metodos que no existen no hacen nada (asi el script no falla si usa algo que esta libreria no tiene)
 local Soft = { __index = function(_, k) if type(k) == "string" and k:match("^%u") then return noop end end }
@@ -295,6 +295,71 @@ function Lib:CreateWindow(cfg)
                 title.Text = navTexto(plano(tituloTxt), t)
             end
         end)
+    end
+
+    -- contador "en linea" al lado del nombre: Window:SetOnline(n) (n = cantidad; nil o negativo lo esconde)
+    do
+        local TextService = game:GetService("TextService")
+        local chip, halo, holder, cur, actual
+        local function medir(n)
+            local ok, v = pcall(function() return TextService:GetTextSize(tostring(n) .. " en línea", 12, Enum.Font.GothamMedium, Vector2.new(400, 22)) end)
+            return (ok and v and v.X or 60) + 2
+        end
+        local function colocar()
+            if not chip then return end
+            local ancho = tonumber(chip:GetAttribute("ancho")) or 60
+            local x = 14 + math.min(title.TextBounds.X, math.max(title.AbsoluteSize.X, 0)) + 10
+            chip.Position = UDim2.new(0, x, 0.5, 0)
+            chip.Visible = chip:GetAttribute("on") == true and (x + ancho + 6) < (W - 96)
+        end
+        title:GetPropertyChangedSignal("TextBounds"):Connect(colocar)
+        function Window:SetOnline(n)
+            pcall(function()
+                n = tonumber(n)
+                if not n or n < 0 then
+                    if chip then chip:SetAttribute("on", false) colocar() end
+                    return
+                end
+                n = math.floor(n)
+                if n == actual then return end
+                local primera = (chip == nil)
+                if primera then
+                    chip = New("Frame", { Name = "EnLinea", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(40, 22), BackgroundColor3 = T.Element, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 3, Parent = top })
+                    Corner(chip, 11)
+                    chip:SetAttribute("on", false)
+                    local st = Stroke(chip, T.Stroke, 1)
+                    chip:SetAttribute("st", true)
+                    halo = New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(11, 11), BackgroundColor3 = Color3.fromRGB(60, 190, 110), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4, Parent = chip })
+                    Corner(halo, 6)
+                    local dot = New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Color3.fromRGB(60, 190, 110), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5, Parent = chip })
+                    Corner(dot, 3)
+                    holder = New("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(22, 0), Size = UDim2.new(0, 10, 1, 0), ZIndex = 4, Parent = chip })
+                    chip:SetAttribute("on", true)
+                    Tw(chip, 0.3, { BackgroundTransparency = 0.4 })
+                    Tw(st, 0.3, { Transparency = 0.6 })
+                    Tw(dot, 0.3, { BackgroundTransparency = 0 })
+                    halo.BackgroundTransparency = 0.55
+                    TweenService:Create(halo, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.92, Size = UDim2.fromOffset(15, 15) }):Play()
+                end
+                chip:SetAttribute("on", true)
+                local w = medir(n)
+                local rich = '<font color="' .. hex(T.Text) .. '"><b>' .. tostring(n) .. '</b></font> <font color="' .. hex(T.Sub) .. '">en línea</font>'
+                local dir = (actual and n < actual) and -1 or 1
+                local nueva = Label(holder, rich, 12, Enum.Font.GothamMedium, T.Sub, { Position = UDim2.fromOffset(0, primera and 0 or 11 * dir), Size = UDim2.fromOffset(w, 22), TextTransparency = primera and 1 or 1, ZIndex = 5 })
+                Tw(nueva, 0.28, { Position = UDim2.fromOffset(0, 0), TextTransparency = 0 }, Enum.EasingStyle.Quint)
+                if cur then
+                    local vieja = cur
+                    Tw(vieja, 0.2, { Position = UDim2.fromOffset(0, -11 * dir), TextTransparency = 1 })
+                    task.delay(0.25, function() pcall(function() vieja:Destroy() end) end)
+                end
+                cur, actual = nueva, n
+                holder.Size = UDim2.new(0, w, 1, 0)
+                local total = 22 + w + 8
+                chip:SetAttribute("ancho", total)
+                if primera then chip.Size = UDim2.fromOffset(total, 22) else Tw(chip, 0.25, { Size = UDim2.fromOffset(total, 22) }) end
+                colocar()
+            end)
+        end
     end
 
     -- arrastrar
