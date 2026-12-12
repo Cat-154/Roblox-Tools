@@ -144,14 +144,21 @@ end
 local function cargarIconos()
     if IconsLib or iconosCargando then return end
     iconosCargando = true
+    local ruta = (getgenv and getgenv().UZ_DIR_DUELOS and (getgenv().UZ_DIR_DUELOS .. "/Cache/Iconos.lua")) or "UzivertHub_Iconos.lua"
+    local function intenta(code)
+        local ok, res = pcall(function() return loadstring(code)() end)
+        if ok and type(res) == "table" and type(res.Icon) == "function" then return res end
+    end
+    -- con la libreria ya guardada en el dispositivo los iconos reales salen al instante, sin simbolos temporales
+    local cacheLib
+    pcall(function() if isfile and isfile(ruta) then cacheLib = intenta(readfile(ruta)) end end)
+    if cacheLib then
+        pcall(function() if cacheLib.SetIconsType then cacheLib.SetIconsType("lucide") end end)
+        IconsLib = cacheLib
+        return
+    end
     task.spawn(function()
-        local ruta = (getgenv and getgenv().UZ_DIR_DUELOS and (getgenv().UZ_DIR_DUELOS .. "/Cache/Iconos.lua")) or "UzivertHub_Iconos.lua"
-        local function intenta(code)
-            local ok, res = pcall(function() return loadstring(code)() end)
-            if ok and type(res) == "table" and type(res.Icon) == "function" then return res end
-        end
         local lib
-        pcall(function() if isfile and isfile(ruta) then lib = intenta(readfile(ruta)) end end)
         if not lib then
             for _, u in ipairs({ "https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua", "https://raw.githubusercontent.com/Footagesus/Icons/main/Main.lua" }) do
                 local ok, code = pcall(function() return game:HttpGet(u) end)
@@ -171,11 +178,17 @@ local function cargarIconos()
                 end
             end
         end
+        if not lib then
+            for _, it in ipairs(iconosCola) do
+                if it.fallback and it.fallback.Parent then pcall(function() it.fallback.Text = iconoDe(it.name) or "" end) end
+            end
+        end
         iconosCola = {}
     end)
 end
 -- pone un icono en la imagen; mientras baja la libreria se ve un simbolo de respaldo
 local function ponIcono(img, name, fallback)
+    cargarIconos()
     if aplicarIcono(img, name) then img.Visible = true if fallback then fallback.Visible = false end return end
     iconosCola[#iconosCola + 1] = { img = img, name = name, fallback = fallback }
     cargarIconos()
@@ -547,7 +560,7 @@ function Lib:CreateWindow(cfg)
         local glifo = iconoDe(tcfg.Icon)
         local ico, icoImg
         if glifo then
-            ico = Label(btn, glifo, 15, Enum.Font.GothamBold, T.Sub, { Position = UDim2.fromOffset(10, 0), Size = UDim2.fromOffset(20, 34), TextXAlignment = Enum.TextXAlignment.Center })
+            ico = Label(btn, "", 15, Enum.Font.GothamBold, T.Sub, { Position = UDim2.fromOffset(10, 0), Size = UDim2.fromOffset(20, 34), TextXAlignment = Enum.TextXAlignment.Center })
             icoImg = New("ImageLabel", { BackgroundTransparency = 1, Visible = false, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(18, 18), ImageColor3 = T.Sub, Parent = btn })
             ponIcono(icoImg, tcfg.Icon, ico)
         end
