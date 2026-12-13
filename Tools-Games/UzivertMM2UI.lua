@@ -1953,8 +1953,7 @@ if _G.UZIVERT_AA_DD1 then _G.UZIVERT_AA_DD1.Visible = false end
 		winScale.Scale = UI.base * 0.9
 		panelFade.Value = 1
 		TW(panelFade, 0.35, { Value = 0 })
-		setFade(1)
-		if surface:IsA("CanvasGroup") then TW(surface, 0.35, { GroupTransparency = 0 }) end
+		setFade(0)
 		TW(winScale, 0.45, { Scale = UI.base }, BACK)
 		TW(orbScale, 0.2, { Scale = 0 })
 		task.delay(0.2, function() if UI.abierto then orb.Visible = false end end)
@@ -1972,7 +1971,6 @@ if _G.UZIVERT_AA_DD1 then _G.UZIVERT_AA_DD1.Visible = true end
 		orb.Visible = true
 		orbScale.Scale = 0
 		TW(orbScale, 0.4, { Scale = 1 }, BACK)
-		if surface:IsA("CanvasGroup") then TW(surface, 0.2, { GroupTransparency = 1 }) end
 		TW(panelFade, 0.2, { Value = 1 })
 		TW(winScale, 0.22, { Scale = UI.base * 0.9 })
 		task.delay(0.24, function()
