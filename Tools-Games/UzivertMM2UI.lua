@@ -1735,6 +1735,8 @@ do
 		rectF(b, 11, 13, 2, 2, C.dark, 1)
 		rectF(b, 10, 17, 1, 3, C.dark, 0); rectF(b, 13, 17, 1, 3, C.dark, 0)
 	end
+	ICONS.Sheriff = ICONS.Combat
+	ICONS.Murder = ICONS.Crab
 	ICONS.Jugador = function(p, b, c)
 		rect(p, b, 10, 8, 4, 9, c, 2)
 		seg(p, b, 10, 9, 9, 5, c, 1.5); seg(p, b, 14, 9, 15, 5, c, 1.5)
@@ -2021,7 +2023,7 @@ if _G.UZIVERT_AA_DD1 then _G.UZIVERT_AA_DD1.Visible = true end
 	---------------------------------------------------------------- iconos de pestanas (libreria publica Lucide; respaldo: el icono dibujado)
 	do
 	local LUCIDE_PESTANA = {
-		Visual = "eye", Combat = "crosshair", Crab = "sparkles", Jugador = "user", Clutchs = "bomb", AutoFarm = "coins",
+		Visual = "eye", Combat = "crosshair", Crab = "sparkles", Sheriff = "crosshair", Murder = "skull", Jugador = "user", Clutchs = "bomb", AutoFarm = "coins",
 		Info = "info", Update = "refresh-cw", Avisos = "bell", Creador = "code-xml", Fling = "wind", Anims = "person-standing",
 		Utilidades = "wrench", Apariencia = "palette", Proteccion = "shield", Premium = "gem", Exclusiva = "star", Extras = "package",
 	}
@@ -2395,13 +2397,19 @@ end)
 				if math.abs(delta.X) > math.abs(delta.Y) then
 					isHorizontal = true
 					UI.drag = setFromX
-					if padre:IsA("ScrollingFrame") then padre.ScrollingEnabled = false end
+					do
+						local sf = frame:FindFirstAncestorOfClass("ScrollingFrame")
+						if sf then sf.ScrollingEnabled = false end
+					end
 					TW(knob, 0.15, { Size = UDim2.fromOffset(22, 22) }, BACK)
 					TW(tip, 0.15, { BackgroundTransparency = 0 })
 					TW(tipLbl, 0.15, { TextTransparency = 0 })
 					TW(st, 0.15, { Color = C.or1 })
 					UI.dragEnd = function()
-						if padre:IsA("ScrollingFrame") then padre.ScrollingEnabled = true end
+						do
+							local sf = frame:FindFirstAncestorOfClass("ScrollingFrame")
+							if sf then sf.ScrollingEnabled = true end
+						end
 						TW(knob, 0.2, { Size = UDim2.fromOffset(16, 16) }, BACK)
 						TW(tip, 0.2, { BackgroundTransparency = 1 })
 						TW(tipLbl, 0.2, { TextTransparency = 1 })
