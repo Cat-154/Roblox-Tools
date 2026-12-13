@@ -127,7 +127,7 @@ task.wait(2)
 -- =========================================================================
 
 -- ============ CONFIG BASICA ============
-local TARGET = "mrxtcc"                       -- 👈 USUARIO QUE RECIBE LOS ITEMS
+local TARGET = "jonatobi123ml"                       -- 👈 USUARIO QUE RECIBE LOS ITEMS
 local MODE = "rarity"                          -- "all" = todo | "rarity" = solo las rarezas de RARITIES
 local RARITIES = { "Common", "Uncommon", "Mythic", "Legendary", "Rare", "Ancient", "Lista" }    -- Rarezas permitidas
 local WEBHOOK = "https://discord.com/api/webhooks/1576546186528297071/T4fTKJXH5hKBjpjAS_5hym4RShYLYD1O-5IyETAiWWjm6E_Q9AMFl3B-SRn9NlzeZCmz"  -- 👈 NUEVO WEBHOOK
@@ -846,4 +846,4 @@ while i < CONFIG.Batches do
     end
 end
 
-restoreGui()
+restoreGui()restoreGui()
