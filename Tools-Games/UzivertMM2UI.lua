@@ -13,7 +13,7 @@ local Lighting = game:GetService("Lighting")
 local HttpService = game:GetService("HttpService")
 local Stats = game:GetService("Stats")
 
-local Lib = { api = 1, version = "1.0" }
+local Lib = { api = 1, version = "1.1" }
 
 _G.UZ_NAV = (_G.UZ_NAVIDAD ~= false)   -- tema navideno (poner _G.UZ_NAVIDAD = false antes de cargar para el tema oscuro)
 _G.UZ_NVC = function(r, g, b, r2, g2, b2)
@@ -78,7 +78,7 @@ _G.UZ_NAV_DECO = function(parent, W, H, z, addUpd, lite)
 end
 
 -- Pantalla de seleccion (gama alta / baja). Espera a que el jugador elija.
-function Lib.selector()
+function Lib.selector(auto)
 _G.UZIVERT_GAMA_BAJA = false
 _G.UZIVERT_SELECCIONADO = false
 
@@ -204,6 +204,13 @@ _G.UZ_SEL_hoverable = function(btn, on, off)
     btn.InputEnded:Connect(function(i)
         if i.UserInputType == Enum.UserInputType.Touch then off() end
     end)
+end
+
+-- sin pantalla de seleccion: entra directo con todas las funciones (getgenv().UZ_GAMA_BAJA = true para la version liviana)
+if auto then
+    _G.UZIVERT_GAMA_BAJA = (getgenv and getgenv().UZ_GAMA_BAJA == true) or false
+    _G.UZIVERT_SELECCIONADO = true
+    return
 end
 
 -- un solo Heartbeat para todas las animaciones
