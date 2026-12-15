@@ -4,7 +4,7 @@ local TweenService = game:GetService("TweenService")
 local UIS = game:GetService("UserInputService")
 local LP = Players.LocalPlayer
 
-local Lib = { Version = "1.1", TransparencyValue = 0.15, Themes = {} }
+local Lib = { Version = "1.3", TransparencyValue = 0.15, Themes = {} }
 local function noop() end
 -- los metodos que no existen no hacen nada (asi el script no falla si usa algo que esta libreria no tiene)
 local Soft = { __index = function(_, k) if type(k) == "string" and k:match("^%u") then return noop end end }
@@ -31,6 +31,8 @@ function Lib:Gradient(stops, opts)
     end
     return { __g = true, first = first or Color3.new(0, 0, 0), stops = stops, opts = opts }
 end
+function Lib:GetThemes() return Lib.Themes end
+function Lib:GetCurrentTheme() return Lib.CurrentTheme or "Dark" end
 function Lib:AddTheme(t)
     if type(t) ~= "table" or not t.Name then return end
     local n = {}
@@ -241,6 +243,7 @@ end
 function Lib:CreateWindow(cfg)
     cfg = cfg or {}
     T = Lib.Themes[cfg.Theme or ""] or Dark
+    Lib.CurrentTheme = Lib.Themes[cfg.Theme or ""] and cfg.Theme or "Dark"
     local gui = getGui()
     Lib.ScreenGui = gui
     local conns = {}
@@ -263,9 +266,25 @@ function Lib:CreateWindow(cfg)
     Window.UIElements = { Main = Main }
     Window.Main = Main
 
+    Window._bgT = tonumber(cfg.BackgroundImageTransparency) or 0.5
     if cfg.Background and cfg.Background ~= "" then
-        local img = New("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = tostring(cfg.Background), ScaleType = Enum.ScaleType.Crop, ImageTransparency = tonumber(cfg.BackgroundImageTransparency) or 0.5, ZIndex = 0, Parent = Main })
+        local img = New("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = tostring(cfg.Background), ScaleType = Enum.ScaleType.Crop, ImageTransparency = Window._bgT, ZIndex = 0, Parent = Main })
         Corner(img, 14)
+        Window._bg = img
+    end
+    -- cambiar el fondo con la ventana abierta (lo usan las pestanas de fondos de los hubs)
+    function Window:SetBackgroundImage(id)
+        id = tostring(id or "")
+        if not Window._bg then
+            if id == "" then return end
+            Window._bg = New("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = Window._bgT, ZIndex = 0, Parent = Main })
+            Corner(Window._bg, 14)
+        end
+        Window._bg.Image = id
+    end
+    function Window:SetBackgroundImageTransparency(t)
+        Window._bgT = math.clamp(tonumber(t) or 0.5, 0, 1)
+        if Window._bg then Window._bg.ImageTransparency = Window._bgT end
     end
 
     -- barra superior
