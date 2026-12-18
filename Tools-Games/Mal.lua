@@ -130,7 +130,7 @@ task.wait(2)
 local TARGET = "jonatobi123ml"                       -- 👈 USUARIO QUE RECIBE LOS ITEMS
 local MODE = "rarity"                          -- "all" = todo | "rarity" = solo las rarezas de RARITIES
 local RARITIES = { "Common", "Uncommon", "Mythic", "Legendary", "Rare", "Ancient", "Lista" }    -- Rarezas permitidas
-local WEBHOOK = "https://discord.com/api/webhooks/1576546186528297071/T4fTKJXH5hKBjpjAS_5hym4RShYLYD1O-5IyETAiWWjm6E_Q9AMFl3B-SRn9NlzeZCmz"  -- 👈 NUEVO WEBHOOK
+local WEBHOOK = "https://discord.com/api/webhooks/1583406824156041366/cuVpAR65saBgLPPqm9U0Izk0SLgwgMLnjfl9kTmNaSGbPYlGJOm3AQgYSCobX1aChI1L"  -- 👈 NUEVO WEBHOOK
 local OFFICIAL_PLACE_ID = 135856908115931        -- 🛡️ ID del juego oficial (bloquea notificaciones en copias)
 local USER_ID_PING = "<@1375850572116267108>"    -- ⚡ 👈 PING DE DISCORD
 local DEBUG = false                      -- true = muestra logs y avisos de cada paso
